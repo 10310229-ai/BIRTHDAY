@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, AKUA </title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container nav-inner">
+            <a href="#hero" class="logo">AKUA<span class="dot">.</span></a>
+            <nav class="main-nav" aria-label="Main navigation">
+                <a href="#hero" class="nav-link">Home</a>
+                <a href="#gallery" class="nav-link">Gallery</a>
+                
+            </nav>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme" title="Toggle theme">🌙</button>
+            <button id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-label="Toggle navigation">☰</button>
+        </div>
+    </header>
+
+    <!-- Decorative garland below header -->
+    <div class="garland" aria-hidden="true"></div>
+
+    <canvas id="fireworksCanvas"></canvas>
+
+    <audio id="birthday-music" loop>
+        <source src="happy-birthday-254480.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <div class="music-hint" id="music-hint">
+        Tap to Start Music 🔊
+    </div>
+
+    <section id="hero" class="hero" data-aos="fade-in" data-aos-duration="1500">
+        <!-- Background video removed per request; using CSS-driven animated background -->
+        <div class="hero-bg" aria-hidden="true"></div>
+        <h1 class="glitch">Happy Birthday</h1>
+        <h2 class="name">AKUA</h2>
+        <p class="subtitle" data-aos="fade-up" data-aos-delay="500">Celebrating another amazing year!</p>
+    </section>
+
+    <section id="gallery" class="gallery-section">
+        <h3>Memories</h3>
+        <div class="photo-grid">
+            <div class="photo-card" data-aos="zoom-in-up" data-aos-delay="100">
+                <img src="photo1.jpg" alt="Memory 1">
+            </div>
+            <div class="photo-card" data-aos="zoom-in-up" data-aos-delay="300">
+                <img src="photo2.jpg" alt="Memory 2">
+            </div>
+            <div class="photo-card" data-aos="zoom-in-up" data-aos-delay="500">
+                <img src="photo3.jpg" alt="Memory 3">
+            </div>
+            <div class="photo-card" data-aos="zoom-in-up" data-aos-delay="700">
+                <img src="photo4.jpg" alt="Memory 4">
+            </div>
+            <div class="photo-card" data-aos="zoom-in-up" data-aos-delay="700">
+                <img src="photo5.jpg" alt="Memory 5">
+            </div> 
+            <div class="photo-card" data-aos="zoom-in-up" data-aos-delay="700">
+                <img src="photo6.jpg" alt="Memory 6">
+            </div>
+            <div class="photo-card" data-aos="zoom-in-up" data-aos-delay="800">
+                <img src="photo7.jpg" alt="Memory 7">
+            </div>
+            <div class="photo-card" data-aos="zoom-in-up" data-aos-delay="900">
+                <img src="photo8.jpg" alt="Memory 8">
+            </div>
+            <div class="photo-card" data-aos="zoom-in-up" data-aos-delay="1000">
+                <img src="photo9.jpg" alt="Memory 9">
+            </div>
+            <div class="photo-card" data-aos="zoom-in-up" data-aos-delay="1100">
+                <img src="photo10.jpg" alt="Memory 10">
+            </div>
+            <div class="photo-card" data-aos="zoom-in-up" data-aos-delay="1200">
+                <img src="photo11.jpg" alt="Memory 11">
+            </div>
+            <div class="photo-card" data-aos="zoom-in-up" data-aos-delay="1300">
+                <img src="photo12.jpg" alt="Memory 12">
+            </div>
+        </div>
+    </section>
+
+    <section id="wish" class="message-section" data-aos="fade-right" data-aos-duration="1000">
+        <p>Happy Birthday, Sis! 🎂🎉  
+You're aging like fine wine… or maybe more like milk — either way, you still smell okay! 😂 Thanks for being the sibling I never had a choice in but ended up loving anyway. Enjoy your day, don’t eat all the cake — leave some for the rest of us!</p>
+        <div class="signature">With love, MOTION</div>
+    </section>
+
+    <!-- Decorative balloons (purely visual) -->
+    <div class="balloons" aria-hidden="true"></div>
+
+    <!-- Lightbox modal for gallery images -->
+    <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Image preview">
+        <button id="lightbox-close" class="lightbox-close" aria-label="Close preview">×</button>
+        <img id="lightbox-img" src="" alt="">
+        <div id="lightbox-caption" class="lightbox-caption"></div>
+    </div>
+
+    <!-- Back to top -->
+    <button id="back-to-top" class="back-to-top" aria-label="Back to top">↑</button>
+
+    <!-- Additional decorations: streamers, sparkles, floating emojis, footer lights -->
+    <div class="streamers" aria-hidden="true"></div>
+    <div class="sparkles" aria-hidden="true"></div>
+    <div class="floating-emojis" aria-hidden="true"></div>
+    <div class="footer-lights" aria-hidden="true">
+        <!-- bulbs generated via CSS child elements -->
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+    </div>
+
+    <footer>
+        <p>&copy; Built with Code & Love | Dec 30, 2025</p>
+    </footer>
+
+    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/fireworks-js@2.x/dist/index.umd.js"></script>
+
+    <script>
+        // Initialize AOS
+        AOS.init({ once: true, offset: 100 });
+
+        // Basic references
+        const music = document.getElementById('birthday-music');
+        const body = document.body;
+        const musicHint = document.getElementById('music-hint');
+
+        function startMusic() {
+            if (!music) return;
+            music.volume = 0.4;
+            music.play().catch(() => {});
+            if (musicHint) musicHint.classList.add('hidden');
+            body.removeEventListener('click', startMusic);
+            body.removeEventListener('touchstart', startMusic);
+        }
+
+        // We'll show a music toggle after first interaction
+        const musicToggle = document.createElement('button');
+        musicToggle.id = 'music-toggle';
+        musicToggle.setAttribute('aria-label', 'Toggle music');
+        musicToggle.title = 'Pause/Play music';
+        musicToggle.className = 'hidden';
+        musicToggle.textContent = '⏸';
+        document.body.appendChild(musicToggle);
+        function showMusicToggle() { musicToggle.classList.remove('hidden'); musicToggle.classList.add('visible'); }
+        musicToggle.addEventListener('click', () => {
+            if (!music) return;
+            if (music.paused) { music.play().catch(()=>{}); musicToggle.textContent='⏸'; }
+            else { music.pause(); musicToggle.textContent='▶'; }
+        });
+
+        function startMusicWrapper() { startMusic(); showMusicToggle(); }
+        body.addEventListener('click', startMusicWrapper);
+        body.addEventListener('touchstart', startMusicWrapper);
+
+        // --- Fireworks setup ---
+        const container = document.getElementById('fireworksCanvas');
+        let fireworks = null;
+        try {
+            fireworks = new Fireworks.default(container, {
+                autoresize: true, opacity: 0.5, acceleration: 1.05, friction: 0.97,
+                gravity: 1.5, particles: 50, trace: 3, explosion: 5, flickering: 50,
+                lineStyle: 'round', hue: {min:0,max:360}, delay: {min:15,max:30},
+                rocketsPoint: 50, speed: 2, maxRockets: 3, traceSpeed: 0.5,
+                sound: { enable: false }, brightness: {min:50,max:80}, lights:true,
+                decay: { min:0.015, max:0.03 }
+            });
+            fireworks.start();
+        } catch (e) { console.warn('Fireworks init failed', e); }
+
+        // --- Decorative balloons ---
+        function createBalloons(count = 10) {
+            const container = document.querySelector('.balloons');
+            if (!container) return;
+            for (let i = 0; i < count; i++) {
+                const b = document.createElement('div');
+                b.className = 'balloon';
+                b.style.left = `${Math.random() * 100}%`;
+                b.style.animationDelay = `${Math.random() * 6}s`;
+                b.style.background = `linear-gradient(135deg, hsl(${Math.floor(Math.random()*360)} 90% 60%), hsl(${Math.floor(Math.random()*360)} 70% 45%))`;
+                container.appendChild(b);
+            }
+        }
+
+        // --- Wish Wall (client-side storage) ---
+        function initWishWall() {
+            const input = document.getElementById('wish-input');
+            const submit = document.getElementById('wish-submit');
+            const list = document.getElementById('wish-list');
+            if (!input || !submit || !list) return;
+
+            function render() {
+                list.innerHTML = '';
+                const wishes = JSON.parse(localStorage.getItem('wishWall') || '[]');
+                if (wishes.length === 0) {
+                    list.innerHTML = '<div class="empty">No wishes yet — be the first!</div>';
+                    return;
+                }
+                for (let i = wishes.length - 1; i >= 0; i--) {
+                    const w = wishes[i];
+                    const card = document.createElement('div');
+                    card.className = 'wish-card';
+                    const txt = document.createElement('div'); txt.className = 'wish-text'; txt.textContent = w;
+                    const del = document.createElement('button'); del.className = 'wish-delete'; del.setAttribute('aria-label','Delete wish'); del.textContent = '✕';
+                    del.addEventListener('click', () => {
+                        const all = JSON.parse(localStorage.getItem('wishWall') || '[]');
+                        // remove the item at index i (which corresponds to original)
+                        const origIndex = i; // i is from reversed loop, but points to original index
+                        all.splice(origIndex, 1);
+                        localStorage.setItem('wishWall', JSON.stringify(all));
+                        render();
+                    });
+                    card.appendChild(txt); card.appendChild(del);
+                    list.appendChild(card);
+                }
+            }
+
+            submit.addEventListener('click', () => {
+                const text = input.value.trim();
+                if (!text) return;
+                const wishes = JSON.parse(localStorage.getItem('wishWall') || '[]');
+                wishes.push(text);
+                localStorage.setItem('wishWall', JSON.stringify(wishes));
+                input.value = '';
+                render();
+            });
+
+            input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit.click(); });
+            render();
+        }
+
+        // --- Lightbox for gallery images ---
+        function initLightbox() {
+            const imgs = document.querySelectorAll('.photo-card img');
+            const lb = document.getElementById('lightbox');
+            const lbImg = document.getElementById('lightbox-img');
+            const lbCaption = document.getElementById('lightbox-caption');
+            const lbClose = document.getElementById('lightbox-close');
+            if (!lb || !lbImg) return;
+
+            function open(src, alt) {
+                lbImg.src = src;
+                lbImg.alt = alt || '';
+                lbCaption.textContent = alt || '';
+                lb.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+            function close() { lb.classList.add('hidden'); lbImg.src = ''; document.body.style.overflow = ''; }
+
+            imgs.forEach(img => img.addEventListener('click', () => open(img.src, img.alt)));
+            lbClose.addEventListener('click', close);
+            lb.addEventListener('click', (e) => { if (e.target === lb) close(); });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+        }
+
+        // add action overlay (view button) to photo-cards
+        function addCardActions() {
+            const cards = document.querySelectorAll('.photo-card');
+            const lbImg = document.getElementById('lightbox-img');
+            const lb = document.getElementById('lightbox');
+            const lbCaption = document.getElementById('lightbox-caption');
+            cards.forEach(card => {
+                if (card.querySelector('.card-actions')) return;
+                const actions = document.createElement('div');
+                actions.className = 'card-actions';
+                const view = document.createElement('button');
+                view.className = 'view-btn';
+                view.type = 'button';
+                view.textContent = 'View';
+                view.addEventListener('click', (e) => {
+                    const img = card.querySelector('img');
+                    if (!img) return;
+                    // open lightbox
+                    if (lb && lbImg) {
+                        lbImg.src = img.src;
+                        lbImg.alt = img.alt || '';
+                        if (lbCaption) lbCaption.textContent = img.alt || '';
+                        lb.classList.remove('hidden');
+                        document.body.style.overflow = 'hidden';
+                    }
+                });
+                actions.appendChild(view);
+                card.appendChild(actions);
+            });
+        }
+
+        // --- Confetti (origin from cake) ---
+        function createConfetti(count = 80, originX = null) {
+            const container = document.createElement('div');
+            container.className = 'confetti-container';
+            document.body.appendChild(container);
+            const colors = ['#ff007f', '#00ffff', '#ffd700', '#ff6b6b', '#8affc1', '#8ea2ff'];
+            const rect = document.getElementById('cake') ? document.getElementById('cake').getBoundingClientRect() : null;
+            for (let i = 0; i < count; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                const w = Math.floor(Math.random() * 10) + 6;
+                piece.style.width = w + 'px';
+                piece.style.height = (w * (Math.random() * 0.6 + 0.4)) + 'px';
+                let leftPos;
+                if (originX !== null) leftPos = originX + (Math.random()-0.5) * 160; else if (rect) leftPos = rect.left + Math.random() * rect.width; else leftPos = Math.random() * window.innerWidth;
+                piece.style.left = (leftPos) + 'px';
+                piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.transform = `translateY(-20vh) rotate(${Math.random()*360}deg)`;
+                piece.style.animationDelay = (Math.random() * 0.3) + 's';
+                container.appendChild(piece);
+            }
+            setTimeout(() => container.remove(), 5500);
+        }
+
+        // --- Short pop sound using WebAudio ---
+        function playPop() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const o = ctx.createOscillator();
+                const g = ctx.createGain();
+                o.type = 'square';
+                o.frequency.value = 600;
+                g.gain.value = 0.0001;
+                o.connect(g); g.connect(ctx.destination);
+                const t = ctx.currentTime;
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(0.15, t + 0.01);
+                o.start(t);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+                o.stop(t + 0.26);
+            } catch (e) { /* ignore */ }
+        }
+
+        // --- Cake interaction ---
+        function blowOutCake() {
+            const cake = document.getElementById('cake');
+            if (!cake) return;
+            const flames = cake.querySelectorAll('.flame');
+            flames.forEach(f => f.classList.add('extinguished'));
+            cake.setAttribute('aria-pressed', 'true');
+            cake.classList.add('popped');
+            setTimeout(() => cake.classList.remove('popped'), 700);
+            playPop();
+            const rect = cake.getBoundingClientRect();
+            createConfetti(90, rect.left + rect.width/2);
+            try { if (fireworks) { fireworks.options.maxRockets = 8; setTimeout(()=>{ fireworks.options.maxRockets = 3; }, 1500); } } catch(e){}
+        }
+
+        function relightCake() {
+            const cake = document.getElementById('cake'); if (!cake) return;
+            const flames = cake.querySelectorAll('.flame'); flames.forEach(f => f.classList.remove('extinguished'));
+            cake.setAttribute('aria-pressed', 'false');
+        }
+
+        // --- Back to top ---
+        function initBackToTop() {
+            const b = document.getElementById('back-to-top'); if (!b) return;
+            window.addEventListener('scroll', () => { if (window.scrollY > 400) b.classList.add('visible'); else b.classList.remove('visible'); });
+            b.addEventListener('click', () => window.scrollTo({ top:0, behavior:'smooth' }));
+        }
+
+        // --- Nav toggle for small screens ---
+        function initNavToggle() {
+            const toggle = document.getElementById('nav-toggle');
+            const nav = document.querySelector('.main-nav');
+            if (!toggle || !nav) return;
+            toggle.addEventListener('click', () => {
+                const open = nav.classList.toggle('open');
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+        }
+
+        // --- Init all interactive pieces ---
+        document.addEventListener('DOMContentLoaded', () => {
+            createBalloons(8);
+            initWishWall();
+            initLightbox();
+            addCardActions();
+            initBackToTop();
+            initNavToggle();
+            // trigger header & hero staggered animations
+            try {
+                // animate nav links with stagger
+                const navLinks = document.querySelectorAll('.main-nav .nav-link');
+                navLinks.forEach((ln, i) => { ln.classList.add('nav-animate'); ln.style.animationDelay = (150 + i * 80) + 'ms'; });
+                // animate hero text
+                const hero = document.querySelector('.hero'); if (hero) hero.classList.add('hero-animate');
+                // small music-hint pop to draw attention briefly
+                const mh = document.getElementById('music-hint'); if (mh) { setTimeout(()=> mh.classList.add('pop'), 600); setTimeout(()=> mh.classList.remove('pop'), 1800); }
+                // add small tilt on theme toggle when hovered
+                const themeBtn = document.getElementById('theme-toggle'); if (themeBtn){ themeBtn.addEventListener('mouseenter', ()=> themeBtn.classList.add('tilt')); themeBtn.addEventListener('mouseleave', ()=> themeBtn.classList.remove('tilt')); }
+            } catch(e) { /* safe guard */ }
+            // cake handlers
+            const cakeEl = document.getElementById('cake');
+            if (cakeEl) {
+                cakeEl.addEventListener('click', blowOutCake);
+                cakeEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); blowOutCake(); } });
+            }
+            const relight = document.getElementById('relight-btn'); if (relight) relight.addEventListener('click', relightCake);
+        });
+
+            // --- Extra decorations: streamers, sparkles, floating emojis, party-hat badges ---
+            function createStreamers(count = 12) {
+                const container = document.querySelector('.streamers');
+                if (!container) return;
+                for (let i = 0; i < count; i++) {
+                    const s = document.createElement('div');
+                    s.className = 'streamer';
+                    s.style.left = (Math.random() * 100) + '%';
+                    s.style.background = `linear-gradient(180deg, hsla(${Math.floor(Math.random()*360)},90%,60%,0.95), transparent)`;
+                    s.style.animationDelay = (Math.random() * 2) + 's';
+                    s.style.transform = `rotate(${(Math.random()*40)-20}deg)`;
+                    container.appendChild(s);
+                }
+            }
+
+            function createSparkles(count = 40) {
+                const container = document.querySelector('.sparkles');
+                if (!container) return;
+                for (let i = 0; i < count; i++) {
+                    const sp = document.createElement('span');
+                    sp.className = 'sparkle';
+                    sp.style.left = (Math.random() * 100) + '%';
+                    sp.style.top = (Math.random() * 60) + '%';
+                    sp.style.animationDelay = (Math.random() * 4) + 's';
+                    container.appendChild(sp);
+                }
+            }
+
+            function createFloatingEmojis(count = 10) {
+                const container = document.querySelector('.floating-emojis');
+                if (!container) return;
+                const pool = ['🎉','🎈','🥳','✨','🍰','💫'];
+                for (let i = 0; i < count; i++) {
+                    const e = document.createElement('div');
+                    e.className = 'floating-emoji';
+                    e.textContent = pool[Math.floor(Math.random() * pool.length)];
+                    e.style.left = (Math.random() * 90) + '%';
+                    e.style.animationDelay = (Math.random() * 6) + 's';
+                    container.appendChild(e);
+                }
+            }
+
+            // add small party-hat badge to each photo-card
+            function addPartyHats() {
+                const cards = document.querySelectorAll('.photo-card');
+                cards.forEach(c => {
+                    if (c.querySelector('.party-hat')) return; // don't duplicate
+                    const hat = document.createElement('span');
+                    hat.className = 'party-hat';
+                    hat.setAttribute('aria-hidden','true');
+                    hat.textContent = '🎉';
+                    c.appendChild(hat);
+                });
+            }
+
+            // init decorations on DOM ready
+            document.addEventListener('DOMContentLoaded', () => {
+                createStreamers(12);
+                createSparkles(50);
+                createFloatingEmojis(12);
+                addPartyHats();
+            });
+
+            // --- Theme toggle (persisted) ---
+            function applyTheme(theme) {
+                if (theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+                else document.documentElement.removeAttribute('data-theme');
+                const btn = document.getElementById('theme-toggle');
+                if (btn) btn.textContent = (theme === 'light') ? '☀️' : '🌙';
+            }
+
+            // initialize theme from localStorage
+            (function initTheme(){
+                const saved = localStorage.getItem('site-theme') || 'dark';
+                applyTheme(saved === 'light' ? 'light' : 'dark');
+                const btn = document.getElementById('theme-toggle');
+                if (!btn) return;
+                btn.addEventListener('click', () => {
+                    const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+                    const next = current === 'light' ? 'dark' : 'light';
+                    applyTheme(next);
+                    localStorage.setItem('site-theme', next);
+                });
+            })();
+    </script>
+</body>
+</html>

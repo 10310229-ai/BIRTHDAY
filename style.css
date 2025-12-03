@@ -1,0 +1,770 @@
+:root {
+    --primary-color: #ff007f; /* Neon Pink/Fuchsia */
+    --secondary-color: #00ffff; /* Neon Cyan */
+    --background-color: #1a1a1a; /* Dark background */
+    --text-color: #f0f0f0; /* Light text */
+    --padding-x: 5%;
+    --overlay-color: rgba(10,10,10,0.45);
+    --video-brightness: 0.7;
+    --transition-fast: 180ms;
+    --transition-medium: 320ms;
+}
+
+/* Light theme overrides */
+:root[data-theme='light'], [data-theme='light'] {
+    --background-color: #f6f7fb;
+    --text-color: #141414;
+    --overlay-color: rgba(255,255,255,0.6);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Montserrat', sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    margin: 0;
+    line-height: 1.6;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* --- Fireworks Canvas Styling --- */
+#fireworksCanvas {
+    position: fixed; /* Fixed position to cover entire viewport */
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1; /* Puts it behind all other content */
+    background-color: #000; /* Ensure a dark background for fireworks */
+}
+
+/* --- Ensure Content is Above Fireworks --- */
+.hero, .gallery-section, .message-section, footer, .music-hint {
+    position: relative; 
+    z-index: 1; 
+}
+
+
+/* --- Hero Section Styling (The Big Wish) --- */
+.hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+    overflow: hidden; /* ensure background video is clipped to the hero area */
+}
+
+/* CSS-driven animated gradient background for the hero */
+.hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(120deg, rgba(255,0,127,0.12), rgba(0,255,255,0.08));
+    filter: saturate(1.1) blur(0.6px);
+    animation: heroShift 14s linear infinite;
+}
+.hero::before { z-index: 1; }
+
+@keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Subtle star field overlay for depth */
+.hero-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 30px 30px;
+    opacity: 0.06;
+    mix-blend-mode: screen;
+}
+
+/* Background video for hero section */
+.hero .bg-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0; /* behind hero content (hero has z-index:1 via global rule) */
+    pointer-events: none; /* ignore pointer events so content remains interactive */
+    filter: brightness(var(--video-brightness)); /* darken video for legibility */
+    will-change: transform;
+}
+
+/* subtle overlay to improve contrast against the video */
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0; /* top:0; right:0; bottom:0; left:0 */
+    background: var(--overlay-color);
+    z-index: 1; /* sits above the video but below the text */
+    pointer-events: none;
+    backdrop-filter: blur(4px); /* soft blur behind text (supported browsers) */
+}
+
+.glitch,
+.name {
+    font-size: 5rem;
+    font-weight: 900;
+    color: var(--primary-color);
+    text-shadow: 4px 4px var(--secondary-color), -4px -4px var(--secondary-color);
+    animation: pulse 2s infinite alternate;
+    text-transform: uppercase; /* ensure AKUA is uppercase like the design */
+}
+
+/* Accessibility: respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+    .glitch,
+    .name {
+        animation: none;
+    }
+    .photo-card,
+    .photo-card img {
+        transition: none;
+    }
+}
+
+@keyframes pulse {
+    from { transform: scale(1); opacity: 0.9; }
+    to { transform: scale(1.05); opacity: 1; }
+}
+
+
+
+.subtitle {
+    font-size: 1.5rem;
+    color: var(--text-color);
+    margin-top: 15px;
+}
+
+/* Ensure hero text is rendered above the background video */
+.hero .glitch,
+.hero .name,
+.hero .subtitle {
+    position: relative; /* create stacking context for text */
+    z-index: 2; /* above the video which uses z-index:0 */
+}
+
+/* --- Mobile responsive adjustments --- */
+@media (max-width: 600px) {
+    .hero {
+        min-height: 70vh; /* take most of the viewport but leave room for other content */
+        padding: 16px; 
+        justify-content: center;
+    }
+
+    /* Reduce heading sizes for smaller screens */
+    .hero .glitch,
+    .hero .name {
+        font-size: 3rem; /* smaller but still prominent */
+        line-height: 1.05;
+    }
+
+    .subtitle {
+        font-size: 1rem;
+        margin-top: 10px;
+    }
+
+    /* Simplify layout for gallery on small screens */
+    .photo-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    /* Background video remains visible on small devices (do not hide) */
+}
+
+/* --- Gallery Section Styling (Responsive Grid) --- */
+.gallery-section {
+    padding: 80px var(--padding-x);
+    text-align: center;
+    background-color: rgba(0, 0, 0, 0.7); /* Semi-transparent background for readability */
+    margin-bottom: 50px;
+}
+
+.gallery-section h3 {
+    font-size: 2.5rem;
+    color: var(--primary-color);
+    margin-bottom: 40px;
+    text-transform: uppercase;
+}
+
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+/* Enhanced gallery visuals */
+.gallery-section { padding-top: 48px; }
+.photo-grid {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    align-items: start;
+}
+
+.photo-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.04));
+    box-shadow: 0 10px 30px rgba(2,6,23,0.45);
+    transition: transform 360ms cubic-bezier(.22,.9,.32,1), box-shadow 360ms ease;
+    cursor: pointer;
+    isolation: isolate; /* ensure overlays don't bleed */
+}
+
+.photo-card img {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    display: block;
+    transition: transform 600ms cubic-bezier(.22,.9,.32,1), filter 320ms ease;
+    will-change: transform;
+}
+
+.photo-card::before {
+    /* subtle gradient overlay that appears on hover */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.0) 30%, rgba(0,0,0,0.38) 100%);
+    opacity: 0;
+    transition: opacity 280ms ease;
+    pointer-events: none;
+}
+
+.photo-card::after {
+    /* decorative accent border */
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    padding: 2px;
+    background: linear-gradient(135deg, rgba(255,0,127,0.12), rgba(0,255,255,0.08));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    opacity: 0.0;
+    transition: opacity 300ms ease, transform 300ms ease;
+    pointer-events: none;
+}
+
+.photo-card:hover, .photo-card:focus-within {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 18px 50px rgba(2,6,23,0.6);
+}
+
+.photo-card:hover img, .photo-card:focus-within img {
+    transform: scale(1.08) rotate(-0.6deg);
+    filter: saturate(1.06) contrast(1.02) brightness(1.02);
+}
+
+.photo-card:hover::before, .photo-card:focus-within::before { opacity: 1; }
+.photo-card:hover::after, .photo-card:focus-within::after { opacity: 1; transform: scale(1.02); }
+
+/* caption / action overlay */
+.photo-card .card-actions {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: center;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 260ms ease, transform 260ms ease;
+    pointer-events: none;
+}
+.photo-card:hover .card-actions, .photo-card:focus-within .card-actions { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+.photo-card .view-btn {
+    background: linear-gradient(90deg,var(--primary-color),var(--secondary-color));
+    color: #111;
+    border: none;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+/* Responsive tweaks */
+@media (max-width: 800px) {
+    .photo-card img { height: 200px; }
+}
+
+@media (max-width: 420px) {
+    .photo-card img { height: 160px; }
+}
+
+.photo-card {
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    transition: transform 0.3s ease-in-out;
+}
+
+/* Make photo-cards more interactive with a subtle lift and focus outline */
+.photo-card:focus-within,
+.photo-card:focus,
+.photo-card:hover {
+    transform: translateY(-8px) scale(1.03);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+}
+
+.photo-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: opacity var(--transition-fast), transform var(--transition-medium);
+}
+
+.photo-card img:active {
+    transform: scale(0.98);
+}
+
+/* Focus styles for accessibility */
+.photo-card:focus {
+    outline: 3px solid rgba(255,0,127,0.18);
+    outline-offset: 4px;
+}
+
+.photo-card:hover {
+    transform: translateY(-10px) scale(1.02);
+}
+
+.photo-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: opacity 0.5s;
+}
+
+/* --- Message Section --- */
+.message-section {
+    padding: 100px var(--padding-x);
+    background: linear-gradient(135deg, rgba(44, 44, 44, 0.8), rgba(26, 26, 26, 0.8)); /* Semi-transparent gradient */
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.message-section p {
+    font-size: 1.8rem;
+    max-width: 800px;
+    margin: 0 auto 30px;
+    font-style: italic;
+}
+
+.signature {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--secondary-color);
+}
+
+/* --- Footer --- */
+footer {
+    padding: 20px;
+    text-align: center;
+    background-color: rgba(0, 0, 0, 0.9); /* Darker, semi-transparent background */
+    font-size: 0.9rem;
+}
+
+/* --- Music Hint --- */
+.music-hint {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: var(--primary-color);
+    color: var(--background-color);
+    padding: 10px 15px;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    z-index: 1000;
+    opacity: 0.9;
+    transition: opacity 0.3s, transform 0.3s;
+}
+
+.music-hint:hover {
+    opacity: 1;
+    transform: scale(1.05);
+}
+
+/* Larger touch target and subtle pulse for attention on mobile */
+.music-hint {
+    padding: 14px 18px;
+    border-radius: 8px;
+}
+
+@keyframes hintPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+}
+
+@media (max-width: 600px) {
+    .music-hint {
+        animation: hintPulse 3s ease-in-out infinite;
+    }
+}
+
+.hidden {
+    display: none;
+}
+
+/* Fine-tune for very small phones (typical narrow devices ~360px width) */
+@media (max-width: 360px) {
+    .hero {
+        min-height: 60vh; /* slightly shorter to avoid vertical overflow */
+        padding: 12px;
+    }
+
+    /* Reduce headline sizes to fit narrow screens while keeping impact */
+    .hero .glitch,
+    .hero .name {
+        font-size: 2.2rem; /* smaller for 360px-width devices */
+        line-height: 1.02;
+    }
+
+    .subtitle {
+        font-size: 0.95rem;
+        margin-top: 8px;
+    }
+
+    /* Tighten gallery spacing for narrow screens */
+    .photo-grid {
+        gap: 10px;
+    }
+}
+
+/* --- Decorative Balloons --- */
+.balloons {
+    position: fixed;
+    inset: 0; /* full viewport */
+    pointer-events: none; /* purely decorative */
+    z-index: 0; /* behind content but above the fireworks canvas (-1) */
+    overflow: hidden;
+}
+
+.balloon {
+    position: absolute;
+    bottom: -30vh; /* start off-screen */
+    width: 48px;
+    height: 64px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    opacity: 0.95;
+    transform-origin: center bottom;
+    box-shadow: 0 10px 18px rgba(0,0,0,0.35);
+    animation: floatUp 12s linear infinite;
+}
+
+.balloon::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -18px;
+    width: 2px;
+    height: 24px;
+    background: rgba(255,255,255,0.2);
+    transform: translateX(-50%);
+    border-radius: 2px;
+}
+
+@keyframes floatUp {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    70% { opacity: 0.95; }
+    100% { transform: translateY(-140vh) rotate(35deg); opacity: 0.0; }
+}
+
+/* --- Streamers (falling ribbons) --- */
+.streamers { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: visible; }
+.streamer { position: absolute; top: -8vh; width: 12px; height: 40vh; border-radius: 8px; opacity: 0.95; transform-origin: top center; animation: streamerSwing 5s ease-in-out infinite; box-shadow: 0 6px 12px rgba(0,0,0,0.25); }
+@keyframes streamerSwing { 0% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(6vh) rotate(18deg); } 100% { transform: translateY(0) rotate(0deg); } }
+
+/* --- Sparkles overlay --- */
+.sparkles { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.sparkle { position: absolute; width: 6px; height: 6px; background: radial-gradient(circle, #fff 0%, rgba(255,255,255,0.35) 50%, transparent 51%); border-radius: 50%; opacity: 0; transform: scale(0.6); animation: sparklePop 3s ease-in-out infinite; }
+@keyframes sparklePop { 0% { opacity: 0; transform: scale(0.6); } 10% { opacity: 1; transform: scale(1.1); } 60% { opacity: 0.6; transform: scale(0.9); } 100% { opacity: 0; transform: scale(0.6); } }
+
+/* --- Floating emojis --- */
+.floating-emojis { position: fixed; inset: 0; pointer-events: none; z-index: 4; }
+.floating-emoji { position: absolute; top: 100%; font-size: 22px; opacity: 0.95; animation: floatEmoji 8s linear infinite; transform: translateY(0); }
+@keyframes floatEmoji { 0% { transform: translateY(0) scale(1); opacity:1; } 80% { opacity: 1; } 100% { transform: translateY(-140vh) scale(1.1); opacity:0; } }
+
+/* --- Party hat badge on photo cards --- */
+.photo-card { position: relative; }
+.party-hat { position: absolute; top: 8px; right: 8px; font-size: 18px; transform: rotate(-15deg); filter: drop-shadow(0 4px 6px rgba(0,0,0,0.45)); }
+
+/* --- Footer lights garland --- */
+.footer-lights { position: fixed; left: 0; right: 0; bottom: 0; height: 36px; pointer-events: none; z-index: 2; display:flex; justify-content:center; align-items:flex-end; gap:10px; }
+.footer-lights::before { content: ''; position: absolute; left:0; right:0; top:0; height:2px; background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02)); }
+.footer-lights .bulb { width:10px; height:10px; border-radius:50%; margin:0 6px; box-shadow: 0 6px 12px rgba(0,0,0,0.4); animation: bulbGlow 2.6s infinite; }
+.footer-lights .bulb:nth-child(odd) { background: var(--primary-color); }
+.footer-lights .bulb:nth-child(even) { background: var(--secondary-color); }
+@keyframes bulbGlow { 0% { opacity: 0.35; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } 100% { opacity: 0.35; transform: translateY(0); } }
+
+
+/* --- Wish Wall Styles --- */
+.wish-wall {
+    padding: 60px var(--padding-x);
+    background: linear-gradient(180deg, rgba(10,10,10,0.6), rgba(26,26,26,0.6));
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.wish-wall h3 {
+    font-size: 2rem;
+    color: var(--secondary-color);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+.wish-wall .hint {
+    color: #cfcfcf;
+    margin-bottom: 18px;
+}
+
+.wish-form {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.wish-form input[type="text"] {
+    min-width: 260px;
+    max-width: 600px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.03);
+    color: var(--text-color);
+    font-size: 1rem;
+}
+
+.wish-form button {
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+    color: #111;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.wish-list {
+    max-width: 900px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+}
+
+.wish-card {
+    background: rgba(255,255,255,0.03);
+    padding: 12px 14px;
+    border-radius: 8px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.5);
+    font-size: 0.98rem;
+    color: #f5f5f5;
+    /* enforce consistent card dimensions across images */
+    aspect-ratio: 4 / 3;
+    text-align: left;
+}
+ 
+/* --- Music toggle control --- */
+#music-toggle {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 1001;
+    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+    color: #111;
+    border: none;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+}
+
+#music-toggle.hidden { display: none; }
+#music-toggle.visible { display: inline-block; }
+
+@media (max-width: 600px) {
+    .wish-form { gap: 8px; }
+    .wish-form input[type="text"] { width: 100%; min-width: 0; }
+}
+
+/* --- Cake styles --- */
+.cake-section {
+    padding: 60px var(--padding-x);
+    text-align: center;
+    background: linear-gradient(180deg, rgba(30,30,30,0.5), rgba(10,10,10,0.5));
+    margin-bottom: 40px;
+}
+
+.cake-section h3 { color: var(--primary-color); margin-bottom: 12px; text-transform: uppercase; }
+.cake-container {
+    width: 320px;
+    max-width: 88vw;
+    margin: 8px auto 18px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 220ms ease;
+}
+.cake-container.popped { transform: scale(1.06); }
+
+.cake-tier { border-radius: 10px; margin: 0 auto; box-shadow: 0 8px 18px rgba(0,0,0,0.5); }
+.tier-top { width: 180px; height: 46px; background: linear-gradient(180deg,#fff5f8,#ffe6f0); margin-top: 0; position: relative; z-index: 3; }
+.tier-middle { width: 250px; height: 68px; background: linear-gradient(180deg,#ffd2e6,#ff9fcf); margin-top: -8px; z-index: 2; }
+.tier-bottom { width: 320px; height: 86px; background: linear-gradient(180deg,#ff7fb3,#ff4f8f); margin-top: -12px; z-index: 1; }
+
+.candles { display: flex; gap: 10px; justify-content: center; align-items: flex-end; position: absolute; left: 50%; transform: translateX(-50%); top: -18px; }
+.candle { width: 10px; height: 28px; background: linear-gradient(180deg,#fff,#ffd1d1); border-radius: 2px; position: relative; display: flex; align-items: flex-start; justify-content: center; }
+.candle .flame { position: absolute; top: -14px; width: 10px; height: 14px; border-radius: 50% 50% 50% 50%/60% 60% 40% 40%; background: radial-gradient(circle at 35% 30%, #ffd96b 0%, #ff9c3b 40%, #ff5a3c 70%); box-shadow: 0 0 8px rgba(255,140,50,0.8); animation: flicker 900ms infinite; }
+.candle .flame.extinguished { opacity: 0; transform: scale(0.2); transition: opacity 300ms, transform 300ms; box-shadow: none; }
+
+@keyframes flicker {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    50% { transform: translateY(-2px) scale(0.98); opacity: 0.9; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.cake-hint { color: #d8d8d8; font-size: 0.95rem; }
+
+/* --- Confetti --- */
+.confetti-container { position: fixed; inset: 0; pointer-events: none; z-index: 1002; overflow: hidden; }
+.confetti-piece { position: absolute; top: -10vh; will-change: transform, opacity; animation: confetti-fall 4.8s cubic-bezier(0.2,0.8,0.2,1) forwards; opacity: 1; border-radius: 2px; }
+
+@keyframes confetti-fall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    60% { opacity: 1; }
+    100% { transform: translateY(120vh) rotate(720deg); opacity: 0; }
+}
+
+/* Smaller screens: scale cake down a bit */
+@media (max-width: 420px) {
+    .cake-container { width: 86vw; }
+    .tier-bottom { height: 64px; }
+    .tier-middle { height: 54px; }
+    .tier-top { height: 40px; }
+    .candle { height: 22px; }
+    .candle .flame { top: -12px; height: 12px; }
+}
+
+/* --- Modern header / nav --- */
+.site-header { position: sticky; top: 0; z-index: 2000; backdrop-filter: blur(6px); background: linear-gradient(180deg, rgba(10,10,10,0.45), rgba(10,10,10,0.25)); border-bottom: 1px solid rgba(255,255,255,0.03); }
+.nav-inner { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 5%; max-width:1200px; margin:0 auto; }
+.logo { color: var(--primary-color); font-weight:900; letter-spacing:1px; text-decoration:none; font-size:1.1rem; }
+.logo .dot { color: var(--secondary-color); }
+.main-nav { display:flex; gap:14px; align-items:center; }
+.main-nav .nav-link { color: #e8e8e8; text-decoration:none; padding:8px 10px; border-radius:8px; transition: background 180ms; }
+.main-nav .nav-link:hover, .main-nav .nav-link:focus { background: rgba(255,255,255,0.03); }
+.nav-toggle { display:none; background:transparent; border:none; color:var(--text-color); font-size:1.2rem; cursor:pointer; }
+
+@media (max-width: 800px) {
+    .main-nav { display:none; position:absolute; right:8px; top:62px; background: rgba(10,10,10,0.9); padding:12px; border-radius:10px; flex-direction:column; }
+    .main-nav.open { display:flex; }
+    .nav-toggle { display:block; }
+}
+
+/* Smooth scroll */
+html { scroll-behavior: smooth; }
+
+/* Lightbox */
+.lightbox.hidden { display:none; }
+.lightbox { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background: rgba(0,0,0,0.8); z-index:2005; padding:20px; }
+.lightbox img { max-width: 92vw; max-height: 80vh; border-radius:8px; box-shadow: 0 20px 60px rgba(0,0,0,0.7); }
+.lightbox-close { position:absolute; top:18px; right:18px; background:rgba(255,255,255,0.06); border:none; color:#fff; font-size:1.4rem; width:44px; height:44px; border-radius:8px; cursor:pointer; }
+.lightbox-caption { margin-top:8px; color:#ddd; font-size:0.95rem; }
+
+/* Back to top */
+.back-to-top { position:fixed; right:20px; bottom:20px; z-index:2000; display:inline-block; background:linear-gradient(90deg,var(--primary-color),var(--secondary-color)); color:#111; border:none; padding:10px 12px; border-radius:10px; font-weight:800; cursor:pointer; box-shadow:0 10px 30px rgba(0,0,0,0.45); opacity:0; transform:translateY(10px); transition:opacity 240ms, transform 240ms; }
+.back-to-top.visible { opacity:1; transform:none; }
+
+/* Wish card delete */
+.wish-card { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.wish-delete { background:transparent; border:none; color:#f7f7f7; font-weight:700; cursor:pointer; padding:6px 8px; border-radius:6px; }
+.wish-delete:hover { background: rgba(255,255,255,0.03); }
+
+/* Relight button */
+.relight-btn { background: linear-gradient(90deg,var(--secondary-color),var(--primary-color)); color:#111; border:none; padding:8px 12px; border-radius:8px; font-weight:800; cursor:pointer; box-shadow:0 8px 20px rgba(0,0,0,0.35); }
+.cake-actions { display:flex; justify-content:center; margin-bottom:10px; }
+
+/* Improve some micro-interactions */
+button, .photo-card, .music-hint, #music-toggle { transition: transform 160ms ease, box-shadow 160ms ease; }
+button:active { transform: translateY(1px) scale(0.998); }
+
+/* polish photo cards */
+.photo-card { border-radius:12px; overflow:hidden; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.06)); }
+
+/* --- Header & Hero entrance animations --- */
+@keyframes slideDownFade {
+    0% { transform: translateY(-14px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes slideUpFade {
+    0% { transform: translateY(12px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+.site-header { will-change: transform, opacity; animation: slideDownFade 520ms cubic-bezier(.2,.9,.25,1) both; }
+.nav-inner .logo { display:inline-flex; align-items:center; gap:8px; transform-origin: left center; }
+.logo { animation: slideDownFade 560ms ease both; }
+.logo .dot { animation: blinkDot 1600ms linear infinite; }
+
+@keyframes blinkDot { 0%, 60% { opacity: 1; transform: translateY(0) scale(1); } 80% { opacity: 0.2; transform: translateY(-2px) scale(0.9); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+
+.main-nav .nav-link { opacity: 0; transform: translateY(8px); }
+.main-nav .nav-link.nav-animate { animation: slideDownFade 420ms cubic-bezier(.22,.9,.32,1) forwards; }
+
+#theme-toggle { transition: transform 260ms ease, box-shadow 200ms ease; transform-origin: center; }
+#theme-toggle.tilt { transform: rotate(-12deg) scale(1.02); box-shadow: 0 8px 22px rgba(0,0,0,0.25); }
+
+#nav-toggle { transition: transform 320ms ease; }
+#nav-toggle.spin { transform: rotate(90deg); }
+
+/* subtle garland sway */
+@keyframes garlandSway { 0% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(2px) rotate(1deg); } 100% { transform: translateY(0) rotate(-1deg); } }
+.garland { animation: garlandSway 6s ease-in-out infinite; transform-origin: center top; }
+
+/* Hero staggered entrance */
+.hero .glitch, .hero .name, .hero .subtitle { opacity: 0; transform: translateY(16px); }
+.hero.hero-animate .glitch { animation: slideUpFade 640ms cubic-bezier(.22,.9,.32,1) forwards; animation-delay: 120ms; }
+.hero.hero-animate .name { animation: slideUpFade 720ms cubic-bezier(.22,.9,.32,1) forwards; animation-delay: 240ms; }
+.hero.hero-animate .subtitle { animation: slideUpFade 820ms cubic-bezier(.22,.9,.32,1) forwards; animation-delay: 360ms; }
+
+/* small micro-interaction for nav links on hover */
+.main-nav .nav-link::after { content: ''; display:block; height:3px; width:0; background: linear-gradient(90deg,var(--primary-color),var(--secondary-color)); border-radius:2px; transition: width 260ms ease; margin-top:6px; }
+.main-nav .nav-link:hover::after, .main-nav .nav-link:focus::after { width: 80%; }
+
+/* subtle focus ring animation */
+.photo-card:focus-within { box-shadow: 0 18px 44px rgba(0,0,0,0.55), 0 0 0 3px rgba(255,0,127,0.06); }
+
+/* small ease-in for music hint */
+.music-hint { transform-origin: center; transition: transform 300ms ease, opacity 220ms ease; }
+.music-hint.pop { transform: translateY(-6px) scale(1.02); }
+
+/* reduce animation for reduced-motion users */
+@media (prefers-reduced-motion: reduce) {
+    .site-header, .logo, .main-nav .nav-link, .hero .glitch, .hero .name, .hero .subtitle, .garland { animation: none !important; transform: none !important; }
+}
